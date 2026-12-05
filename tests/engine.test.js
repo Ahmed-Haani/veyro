@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const E=require('../js/engine.js');
+const p=E.create({name:'Test',type:'software',budget:100,weeks:4,problem:'Test problem'});
+p.parts=[{name:'Part',qty:3,cost:12.5}];assert.equal(E.cost(p),37.5);
+assert.equal(E.progress(p),0);p.milestones[0].done=true;assert.equal(E.progress(p),20);
+assert.equal(E.readiness(p,[]).find(x=>x.label==='Time fit').ok,false);
+assert.equal(E.readiness(p,[]).find(x=>x.label==='Budget fit').ok,true);
+p.budget=0;assert.equal(E.readiness(p,[]).find(x=>x.label==='Budget fit').ok,false);
+assert.match(E.report(p,[]),/Bill of materials/);assert.match(E.portfolio(p),/20%/);
+console.log('Engine tests passed.');

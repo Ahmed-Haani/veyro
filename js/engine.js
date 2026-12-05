@@ -1,0 +1,18 @@
+'use strict';
+// Pure planning functions; shared with the Node smoke tests.
+const Engine = (() => {
+ const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+ const types = {software:'Software / web',electronics:'Electronics prototype',iot:'IoT simulation / prototype',research:'Research / experiment'};
+ const money = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+ const create = ({name,type,budget,weeks,problem}) => ({id:id(),name,type,budget:Number(budget),weeks:Number(weeks),problem,goal:'',parts:[],skills:{},nodes:[],edges:[],milestones:['Define problem and success criteria','Research and plan','Build first working prototype','Test and record results','Document and present'].map(name=>({id:id(),name,done:false,estimate:1})),notes:'',updated:new Date().toISOString()});
+ const cost = p => Math.round(p.parts.reduce((s,x)=>s+x.qty*x.cost,0)*100)/100;
+ const progress = p => p.milestones.length ? Math.round(100*p.milestones.filter(x=>x.done).length/p.milestones.length):0;
+ const readiness = (p,required) => {
+  const total=cost(p), effort=p.milestones.reduce((s,x)=>s+x.estimate,0), gaps=required.filter(s=>!p.skills[s]);
+  return [{label:'Problem defined',ok:!!p.problem.trim(),detail:p.problem.trim()?'Problem statement recorded.':'Add a problem statement.'},{label:'Success criteria defined',ok:!!p.goal.trim(),detail:p.goal.trim()?'Success criteria recorded.':'Add measurable success criteria.'},{label:'Budget fit',ok:total<=p.budget,detail:`${money(total)} of ${money(p.budget)} estimated.`},{label:'Time fit',ok:effort<=p.weeks,detail:`${effort} sequential task-weeks vs ${p.weeks} available.`},{label:'Skills recorded',ok:!gaps.length,detail:gaps.length?`${gaps.length} skills to learn or confirm.`:'All suggested skills marked familiar.'},{label:'Architecture outlined',ok:p.nodes.length>0,detail:p.nodes.length?`${p.nodes.length} blocks planned.`:'Add system blocks.'}];
+ };
+ const report=(p,required)=>`# ${p.name}\n\n## Project overview\nCategory: ${types[p.type]}\n\n${p.problem||'Problem not yet defined.'}\n\n## Success criteria\n${p.goal||'Not yet specified.'}\n\n## Feasibility\n${readiness(p,required).map(x=>`- ${x.ok?'[x]':'[ ]'} ${x.label}: ${x.detail}`).join('\n')}\n\n## Bill of materials\n${p.parts.map(x=>`- ${x.name} × ${x.qty}: ${money(x.cost*x.qty)}`).join('\n')||'No components recorded.'}\n\nTotal estimate: ${money(cost(p))}\n\n## Learning roadmap\n${required.map(s=>`- ${p.skills[s]?'[x]':'[ ]'} ${s}`).join('\n')}\n\n## Architecture\n${p.nodes.map(n=>`- ${n.name}`).join('\n')||'Not yet planned.'}\n${p.edges.map(e=>`- ${p.nodes.find(n=>n.id===e.from)?.name} → ${p.nodes.find(n=>n.id===e.to)?.name}`).join('\n')}\n\n## Milestones (${progress(p)}% completed)\n${p.milestones.map(m=>`- ${m.done?'[x]':'[ ]'} ${m.name} (${m.estimate} week estimate)`).join('\n')}\n\n## Notes and evidence\n${p.notes||'No evidence recorded.'}\n\n## Limitations\nPlanning estimates are user-entered or illustrative. No electrical compatibility certification or verified completion is implied.\n`;
+ const portfolio=p=>`${p.name} — ${types[p.type]} project (${progress(p)}% of tracked milestones complete).\n\nProblem: ${p.problem||'Not yet specified.'}\nObjective: ${p.goal||'Not yet specified.'}\nPlanned components/tools: ${p.parts.map(x=>x.name).join(', ')||'Not yet recorded.'}\nCompleted milestones: ${p.milestones.filter(m=>m.done).map(m=>m.name).join('; ')||'None recorded.'}\nEvidence: ${p.notes||'Not yet recorded.'}`;
+ return {id,types,money,create,cost,progress,readiness,report,portfolio};
+})();
+if(typeof module!=='undefined')module.exports=Engine;
