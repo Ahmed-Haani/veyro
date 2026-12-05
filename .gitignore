@@ -1,5 +1,6 @@
-.DS_Store
-Thumbs.db
-.vscode/
-*.log
-.env
+.venv/
+instance/
+__pycache__/
+*.pyc
+
+.ruff_cache/

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Veyro · Project workspace</title>
+    <link rel="icon" href="/static/assets/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <aside id="sidebar">
+      <a class="brand" href="#Home"
+        ><img src="/static/assets/mark.svg" alt="" />Veyro</a
+      ><small class="group">WORKSPACE</small>
+      <nav id="nav"></nav>
+      <div class="sidefoot">
+        <button data-action="theme">◐ &nbsp; Switch theme</button
+        ><small><i></i> Local workspace</small>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <button data-action="menu" aria-label="Toggle sidebar">☰</button
+        ><span>Workspace <b>/</b> <strong id="crumb">Home</strong></span
+        ><button
+          class="search"
+          data-action="palette"
+          aria-label="Open command palette"
+        >
+          Search workspace <kbd>Ctrl K</kbd>
+        </button>
+      </header>
+      <main id="main" tabindex="-1"><p>Opening workspace…</p></main>
+    </div>
+    <dialog id="dialog"><div id="dialogbody"></div></dialog>
+    <div role="status" id="toast" hidden></div>
+    <input hidden type="file" accept=".json,application/json" id="importfile" />
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
